@@ -1,0 +1,1 @@
+// Exportar decoradores comunes
