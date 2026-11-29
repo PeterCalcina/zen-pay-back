@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller.js';
 import { PrismaModule } from './system-core/prisma/prisma.module.js';
 import { databaseConfig } from './system-core/config/database.config.js';
@@ -18,6 +20,7 @@ import { PaymentsModule } from './modules/payments/payments.module.js';
       isGlobal: true,
       load: [databaseConfig, appConfig],
     }),
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
     PrismaModule,
     AuthModule,
     AdminModule,
@@ -27,5 +30,6 @@ import { PaymentsModule } from './modules/payments/payments.module.js';
     PaymentsModule,
   ],
   controllers: [AppController],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}
